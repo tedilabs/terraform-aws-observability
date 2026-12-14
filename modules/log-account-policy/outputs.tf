@@ -24,6 +24,6 @@ output "scope" {
 }
 
 output "selection_criteria" {
-  description = "The selection criteria of the CloudWatch Logs account policy."
+  description = "The expression that specifies the log groups or data sources to which the account policy applies."
   value       = aws_cloudwatch_log_account_policy.this.selection_criteria
 }
