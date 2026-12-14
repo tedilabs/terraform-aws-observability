@@ -20,6 +20,8 @@ locals {
 ###################################################
 
 resource "aws_oam_link" "this" {
+  region = var.region
+
   sink_identifier = var.sink
 
   label_template = var.account_label
