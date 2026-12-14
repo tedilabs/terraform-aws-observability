@@ -1,5 +1,8 @@
 # Modules
 - color: "fbca04"
+  description: "This issue or pull request is related to alarm-mute-rule module."
+  name: ":floppy_disk: alarm-mute-rule"
+- color: "fbca04"
   description: "This issue or pull request is related to composite-alarm module."
   name: ":floppy_disk: composite-alarm"
 - color: "fbca04"
