@@ -48,17 +48,21 @@ output "telemetry_types" {
 output "log_group_configuration" {
   description = <<EOF
   The configuration for sharing log groups with the monitoring account.
-    `filter` - The filter expression that specifies which log groups to share.
+    `filter` - The filter expression that specifies which log groups to share. The value is `""` if no filter is configured.
   EOF
-  value       = var.log_group_configuration
+  value = {
+    filter = try(aws_oam_link.this.link_configuration[0].log_group_configuration[0].filter, "")
+  }
 }
 
 output "metric_configuration" {
   description = <<EOF
   The configuration for sharing metrics with the monitoring account.
-    `filter` - The filter expression that specifies which metric namespaces to share.
+    `filter` - The filter expression that specifies which metric namespaces to share. The value is `""` if no filter is configured.
   EOF
-  value       = var.metric_configuration
+  value = {
+    filter = try(aws_oam_link.this.link_configuration[0].metric_configuration[0].filter, "")
+  }
 }
 
 output "resource_group" {

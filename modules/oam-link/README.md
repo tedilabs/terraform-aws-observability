@@ -59,8 +59,8 @@ The `sink.id` output contains the sink ID. Earlier versions returned the ARN in 
 | <a name="output_account_label_template"></a> [account\_label\_template](#output\_account\_label\_template) | The label template used to identify the source account in the monitoring account. |
 | <a name="output_arn"></a> [arn](#output\_arn) | The ARN of the CloudWatch OAM link. |
 | <a name="output_id"></a> [id](#output\_id) | The ID of the CloudWatch OAM link. |
-| <a name="output_log_group_configuration"></a> [log\_group\_configuration](#output\_log\_group\_configuration) | The configuration for sharing log groups with the monitoring account.<br/>    `filter` - The filter expression that specifies which log groups to share. |
-| <a name="output_metric_configuration"></a> [metric\_configuration](#output\_metric\_configuration) | The configuration for sharing metrics with the monitoring account.<br/>    `filter` - The filter expression that specifies which metric namespaces to share. |
+| <a name="output_log_group_configuration"></a> [log\_group\_configuration](#output\_log\_group\_configuration) | The configuration for sharing log groups with the monitoring account.<br/>    `filter` - The filter expression that specifies which log groups to share. The value is `""` if no filter is configured. |
+| <a name="output_metric_configuration"></a> [metric\_configuration](#output\_metric\_configuration) | The configuration for sharing metrics with the monitoring account.<br/>    `filter` - The filter expression that specifies which metric namespaces to share. The value is `""` if no filter is configured. |
 | <a name="output_name"></a> [name](#output\_name) | The name used for the OAM link. |
 | <a name="output_region"></a> [region](#output\_region) | The AWS region in which the CloudWatch OAM link is created. |
 | <a name="output_resource_group"></a> [resource\_group](#output\_resource\_group) | The resource group created to manage resources in this module. |

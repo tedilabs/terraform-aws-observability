@@ -22,6 +22,11 @@ run "unfiltered_link" {
   }
 
   assert {
+    condition     = output.log_group_configuration.filter == "" && output.metric_configuration.filter == ""
+    error_message = "Both filter outputs must be empty when the link has no configuration."
+  }
+
+  assert {
     condition = (
       output.region == var.region && module.resource_group[0].region == var.region &&
       aws_oam_link.this.tags["module.terraform.io/package"] == "terraform-aws-cloudwatch"
@@ -46,6 +51,46 @@ run "filtered_link" {
       length(module.resource_group) == 0
     )
     error_message = "Both filters must be forwarded even when module tags are disabled."
+  }
+
+  assert {
+    condition = (
+      output.log_group_configuration.filter == aws_oam_link.this.link_configuration[0].log_group_configuration[0].filter &&
+      output.metric_configuration.filter == aws_oam_link.this.link_configuration[0].metric_configuration[0].filter
+    )
+    error_message = "Both filter outputs must match the corresponding OAM link filters."
+  }
+}
+
+run "log_group_filter_only" {
+  command = plan
+
+  variables {
+    log_group_configuration = { filter = "LogGroupName = 'app'" }
+  }
+
+  assert {
+    condition = (
+      output.log_group_configuration.filter == aws_oam_link.this.link_configuration[0].log_group_configuration[0].filter &&
+      output.metric_configuration.filter == ""
+    )
+    error_message = "Only the log group filter must be populated."
+  }
+}
+
+run "metric_filter_only" {
+  command = plan
+
+  variables {
+    metric_configuration = { filter = "Namespace = 'AWS/Lambda'" }
+  }
+
+  assert {
+    condition = (
+      output.log_group_configuration.filter == "" &&
+      output.metric_configuration.filter == aws_oam_link.this.link_configuration[0].metric_configuration[0].filter
+    )
+    error_message = "Only the metric filter must be populated."
   }
 }
 
