@@ -8,6 +8,7 @@ Terraform module which creates observability related resources on AWS.
 
 - [cloudwatch-log-group](./modules/cloudwatch-log-group)
 - [cloudwatch-log-policy](./modules/cloudwatch-log-policy)
+- [cloudwatch-metric-alarm](./modules/cloudwatch-metric-alarm)
 - [cloudwatch-oam-link](./modules/cloudwatch-oam-link)
 - [cloudwatch-oam-sink](./modules/cloudwatch-oam-sink)
 
@@ -17,7 +18,7 @@ Terraform module which creates observability related resources on AWS.
 Terraform Modules from [this package](https://github.com/tedilabs/terraform-aws-observability) were written to manage the following AWS Services with Terraform.
 
 - **AWS CloudWatch**
-  - Alarms (Coming soon!)
+  - Alarms
   - Logs
     - Log Groups
     - Resource Policy
@@ -37,6 +38,10 @@ Terraform Modules from [this package](https://github.com/tedilabs/terraform-aws-
 - [CloudWatch Log Group Full](./examples/cloudwatch-log-group-full)
 - [CloudWatch Log Policy for OpenSearch](./examples/cloudwatch-log-policy-es)
 - [CloudWatch Log Policy for Route53](./examples/cloudwatch-log-policy-route53)
+
+#### Metric Alarms
+
+- [CloudWatch Metric Alarm](./examples/cloudwatch-metric-alarm)
 
 #### OAM (Observability Access Manager)
 

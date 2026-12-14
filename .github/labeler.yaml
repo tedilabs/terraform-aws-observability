@@ -9,6 +9,11 @@
   - any-glob-to-any-file:
     - modules/cloudwatch-log-policy/**/*
 
+":floppy_disk: cloudwatch-metric-alarm":
+- changed-files:
+  - any-glob-to-any-file:
+    - modules/cloudwatch-metric-alarm/**/*
+
 ":floppy_disk: cloudwatch-oam-link":
 - changed-files:
   - any-glob-to-any-file:
