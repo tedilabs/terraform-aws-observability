@@ -12,7 +12,7 @@ variable "name" {
 }
 
 variable "sink" {
-  description = "(Required) The ARN of the sink to use to create this link."
+  description = "(Required) The ARN of the CloudWatch OAM sink in the monitoring account."
   type        = string
   nullable    = false
 
@@ -28,10 +28,10 @@ variable "sink" {
 
 variable "account_label" {
   description = <<EOF
-  (Optional) The label template for the source account in the monitoring account. Use a custom label or one of the following variables. Defaults to `$AccountName`.
-  - `$AccountName`: The source account name.
-  - `$AccountEmail`: The source account email address.
-  - `$AccountEmailNoDomain`: The part of the source account email address before `@`.
+  (Optional) The label template used to identify the source account in the monitoring account. The template must be between 1 and 64 characters in length and supports the following variables. Defaults to `$AccountName`.
+  - `$AccountName` - The name of the source account.
+  - `$AccountEmail` - The email address of the source account.
+  - `$AccountEmailNoDomain` - The email address of the source account without the domain name.
   EOF
   type        = string
   default     = "$AccountName"
@@ -39,12 +39,12 @@ variable "account_label" {
 
   validation {
     condition     = length(var.account_label) >= 1 && length(var.account_label) <= 64
-    error_message = "The account label template must contain between 1 and 64 characters."
+    error_message = "`account_label` must be between 1 and 64 characters in length."
   }
 }
 
 variable "telemetry_types" {
-  description = "(Required) One or more telemetry types that the source account shares with the monitoring account. Valid values are `AWS::CloudWatch::Metric`, `AWS::Logs::LogGroup`, `AWS::XRay::Trace`, `AWS::ApplicationInsights::Application`, `AWS::InternetMonitor::Monitor`, `AWS::ApplicationSignals::Service`, `AWS::ApplicationSignals::ServiceLevelObjective`."
+  description = "(Required) A set of telemetry types that the source account shares with the monitoring account. At least one telemetry type is required. Valid values are `AWS::CloudWatch::Metric`, `AWS::Logs::LogGroup`, `AWS::XRay::Trace`, `AWS::ApplicationInsights::Application`, `AWS::InternetMonitor::Monitor`, `AWS::ApplicationSignals::Service`, `AWS::ApplicationSignals::ServiceLevelObjective`."
   type        = set(string)
   nullable    = false
 
@@ -58,14 +58,14 @@ variable "telemetry_types" {
 
   validation {
     condition     = length(var.telemetry_types) > 0
-    error_message = "Provide at least one telemetry type."
+    error_message = "At least one telemetry type must be specified in `telemetry_types`."
   }
 }
 
 variable "log_group_configuration" {
   description = <<EOF
-  (Optional) Select which log groups to share with the monitoring account.
-    (Optional) `filter` - The OAM filter expression. Use `*` to clear an existing filter.
+  (Optional) A configuration for sharing log groups with the monitoring account. `log_group_configuration` as defined below.
+    (Optional) `filter` - The filter expression that specifies which log groups to share. Only valid when `telemetry_types` includes `AWS::Logs::LogGroup`. Specify `*` to remove an existing filter.
   EOF
   type = object({
     filter = optional(string, "")
@@ -75,14 +75,14 @@ variable "log_group_configuration" {
 
   validation {
     condition     = var.log_group_configuration.filter == "" || contains(var.telemetry_types, "AWS::Logs::LogGroup")
-    error_message = "To filter log groups, include AWS::Logs::LogGroup in `telemetry_types`."
+    error_message = "`log_group_configuration.filter` is only valid when `telemetry_types` includes `AWS::Logs::LogGroup`."
   }
 }
 
 variable "metric_configuration" {
   description = <<EOF
-  (Optional) Select which metric namespaces to share with the monitoring account.
-    (Optional) `filter` - The OAM filter expression. Use `*` to clear an existing filter.
+  (Optional) A configuration for sharing metrics with the monitoring account. `metric_configuration` as defined below.
+    (Optional) `filter` - The filter expression that specifies which metric namespaces to share. Only valid when `telemetry_types` includes `AWS::CloudWatch::Metric`. Specify `*` to remove an existing filter.
   EOF
   type = object({
     filter = optional(string, "")
@@ -92,7 +92,7 @@ variable "metric_configuration" {
 
   validation {
     condition     = var.metric_configuration.filter == "" || contains(var.telemetry_types, "AWS::CloudWatch::Metric")
-    error_message = "To filter metric namespaces, include AWS::CloudWatch::Metric in `telemetry_types`."
+    error_message = "`metric_configuration.filter` is only valid when `telemetry_types` includes `AWS::CloudWatch::Metric`."
   }
 }
 

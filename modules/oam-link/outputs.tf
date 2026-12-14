@@ -14,7 +14,11 @@ output "id" {
 }
 
 output "sink" {
-  description = "The ID and ARN of the sink for this link."
+  description = <<EOF
+  The CloudWatch OAM sink associated with the link.
+    `id` - The ID of the sink.
+    `arn` - The ARN of the sink.
+  EOF
   value = {
     id  = split("/", aws_oam_link.this.sink_identifier)[1]
     arn = aws_oam_link.this.sink_arn
@@ -22,32 +26,38 @@ output "sink" {
 }
 
 output "name" {
-  description = "The name used for the OAM link tags and resource group."
+  description = "The name used for the OAM link."
   value       = local.metadata.name
 }
 
 output "account_label_template" {
-  description = "The label template configured for the source account."
+  description = "The label template used to identify the source account in the monitoring account."
   value       = aws_oam_link.this.label_template
 }
 
 output "account_label" {
-  description = "The resolved label of the source account."
+  description = "The label of the source account after resolving the template variables."
   value       = aws_oam_link.this.label
 }
 
 output "telemetry_types" {
-  description = "A set of the telemetry types that the source account shares with the monitoring account."
+  description = "A set of telemetry types that the source account shares with the monitoring account."
   value       = aws_oam_link.this.resource_types
 }
 
 output "log_group_configuration" {
-  description = "The filter configuration for shared log groups."
+  description = <<EOF
+  The configuration for sharing log groups with the monitoring account.
+    `filter` - The filter expression that specifies which log groups to share.
+  EOF
   value       = var.log_group_configuration
 }
 
 output "metric_configuration" {
-  description = "The filter configuration for shared metric namespaces."
+  description = <<EOF
+  The configuration for sharing metrics with the monitoring account.
+    `filter` - The filter expression that specifies which metric namespaces to share.
+  EOF
   value       = var.metric_configuration
 }
 
