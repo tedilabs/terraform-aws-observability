@@ -1,22 +1,29 @@
-# terraform-aws-observability
+# terraform-aws-cloudwatch
 
-![GitHub release (latest SemVer)](https://img.shields.io/github/v/release/tedilabs/terraform-aws-observability?color=blue&sort=semver&style=flat-square)
-![GitHub](https://img.shields.io/github/license/tedilabs/terraform-aws-observability?color=blue&style=flat-square)
+![GitHub release (latest SemVer)](https://img.shields.io/github/v/release/tedilabs/terraform-aws-cloudwatch?color=blue&sort=semver&style=flat-square)
+![GitHub](https://img.shields.io/github/license/tedilabs/terraform-aws-cloudwatch?color=blue&style=flat-square)
 [![pre-commit](https://img.shields.io/badge/pre--commit-enabled-brightgreen?logo=pre-commit&logoColor=white&style=flat-square)](https://github.com/pre-commit/pre-commit)
 
-Terraform module which creates observability related resources on AWS.
+Terraform modules for Amazon CloudWatch alarms, logs, and cross-account observability.
 
-- [cloudwatch-composite-alarm](./modules/cloudwatch-composite-alarm)
-- [cloudwatch-log-group](./modules/cloudwatch-log-group)
-- [cloudwatch-log-policy](./modules/cloudwatch-log-policy)
-- [cloudwatch-metric-alarm](./modules/cloudwatch-metric-alarm)
-- [cloudwatch-oam-link](./modules/cloudwatch-oam-link)
-- [cloudwatch-oam-sink](./modules/cloudwatch-oam-sink)
+- [composite-alarm](./modules/composite-alarm)
+- [log-group](./modules/log-group)
+- [log-policy](./modules/log-policy)
+- [metric-alarm](./modules/metric-alarm)
+- [oam-link](./modules/oam-link)
+- [oam-sink](./modules/oam-sink)
+
+
+## Updating existing configurations
+
+Use the new package address and the short module name, for example `tedilabs/cloudwatch/aws//modules/log-group`. Keep the existing module block label to preserve Terraform resource addresses. Run `terraform init -upgrade` and review the plan before applying.
+
+The package and module names are part of the default tags and generated resource group names. Set `resource_group.name` to the existing group name if you need to preserve it.
 
 
 ## Target AWS Services
 
-Terraform Modules from [this package](https://github.com/tedilabs/terraform-aws-observability) were written to manage the following AWS Services with Terraform.
+Terraform Modules from [this package](https://github.com/tedilabs/terraform-aws-cloudwatch) were written to manage the following AWS Services with Terraform.
 
 - **AWS CloudWatch**
   - Alarms
@@ -35,27 +42,27 @@ Terraform Modules from [this package](https://github.com/tedilabs/terraform-aws-
 
 #### Composite Alarms
 
-- [CloudWatch Composite Alarm](./examples/cloudwatch-composite-alarm)
+- [CloudWatch Composite Alarm](./examples/composite-alarm)
 
 #### Logs
 
-- [CloudWatch Log Group Simple](./examples/cloudwatch-log-group-simple)
-- [CloudWatch Log Group Full](./examples/cloudwatch-log-group-full)
-- [CloudWatch Log Policy for OpenSearch](./examples/cloudwatch-log-policy-es)
-- [CloudWatch Log Policy for Route53](./examples/cloudwatch-log-policy-route53)
+- [CloudWatch Log Group Simple](./examples/log-group-simple)
+- [CloudWatch Log Group Full](./examples/log-group-full)
+- [CloudWatch Log Policy for OpenSearch](./examples/log-policy-es)
+- [CloudWatch Log Policy for Route53](./examples/log-policy-route53)
 
 #### Metric Alarms
 
-- [CloudWatch Metric Alarm](./examples/cloudwatch-metric-alarm)
+- [CloudWatch Metric Alarm](./examples/metric-alarm)
 
 #### OAM (Observability Access Manager)
 
-- [CloudWatch OAM Cross Account Observability](./examples/cloudwatch-oam-cross-account-observability)
+- [CloudWatch OAM Cross Account Observability](./examples/oam-cross-account-observability)
 
 
 ## Self Promotion
 
-Like this project? Follow the repository on [GitHub](https://github.com/tedilabs/terraform-aws-observability). And if you're feeling especially charitable, follow **[posquit0](https://github.com/posquit0)** on GitHub.
+Like this project? Follow the repository on [GitHub](https://github.com/tedilabs/terraform-aws-cloudwatch). And if you're feeling especially charitable, follow **[posquit0](https://github.com/posquit0)** on GitHub.
 
 
 ## License
