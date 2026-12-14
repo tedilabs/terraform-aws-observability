@@ -29,6 +29,10 @@ data "aws_caller_identity" "source" {
 # CloudWatch OAM Sink
 ###################################################
 
+locals {
+  telemetry_types = ["AWS::CloudWatch::Metric", "AWS::Logs::LogGroup", "AWS::XRay::Trace"]
+}
+
 module "sink" {
   source = "../../modules/oam-sink"
   # source  = "tedilabs/cloudwatch/aws//modules/oam-sink"
@@ -40,12 +44,10 @@ module "sink" {
 
   name = "monitoring"
 
-  ## Source Accounts
-  telemetry_types = ["AWS::CloudWatch::Metric", "AWS::Logs::LogGroup", "AWS::XRay::Trace"]
-
-  allowed_source_accounts           = [data.aws_caller_identity.source.account_id]
-  allowed_source_organizations      = []
-  allowed_source_organization_paths = []
+  managed_policy = {
+    telemetry_types         = local.telemetry_types
+    allowed_source_accounts = [data.aws_caller_identity.source.account_id]
+  }
 
   tags = {
     "project" = "terraform-aws-cloudwatch-examples"
@@ -70,7 +72,7 @@ module "link" {
   name = "source"
 
   account_label   = "$AccountName"
-  telemetry_types = module.sink.telemetry_types
+  telemetry_types = local.telemetry_types
 
   tags = {
     "project" = "terraform-aws-cloudwatch-examples"

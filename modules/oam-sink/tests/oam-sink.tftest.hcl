@@ -32,7 +32,7 @@ run "standalone_sink" {
 
   assert {
     condition = (
-      output.policy == null && length(aws_oam_sink_policy.this) == 0 &&
+      length(aws_oam_sink_policy.this) == 0 &&
       output.region == var.region && module.resource_group[0].region == var.region &&
       aws_oam_sink.this.tags["module.terraform.io/package"] == "terraform-aws-cloudwatch"
     )
@@ -44,10 +44,12 @@ run "generated_policy" {
   command = plan
 
   variables {
-    allowed_source_accounts           = ["111122223333"]
-    allowed_source_organizations      = ["o-1234567890"]
-    allowed_source_organization_paths = ["o-1234567890/r-abcd/ou-abcd-12345678/"]
-    telemetry_types                   = ["AWS::CloudWatch::Metric", "AWS::ApplicationSignals::Service"]
+    managed_policy = {
+      telemetry_types                   = ["AWS::CloudWatch::Metric", "AWS::ApplicationSignals::Service"]
+      allowed_source_accounts           = ["111122223333"]
+      allowed_source_organizations      = ["o-1234567890"]
+      allowed_source_organization_paths = ["o-1234567890/r-abcd/ou-abcd-12345678/"]
+    }
   }
 
   assert {
@@ -58,30 +60,74 @@ run "generated_policy" {
   assert {
     condition = (
       aws_oam_sink_policy.this[0].region == var.region &&
-      one(jsondecode(output.policy).Statement[0].Principal.AWS) == one(var.allowed_source_accounts) &&
-      one(jsondecode(output.policy).Statement[1].Condition.StringEquals["aws:PrincipalOrgID"]) == one(var.allowed_source_organizations) &&
-      one(jsondecode(output.policy).Statement[2].Condition["ForAnyValue:StringEquals"]["aws:PrincipalOrgPaths"]) == one(var.allowed_source_organization_paths)
+      one(jsondecode(aws_oam_sink_policy.this[0].policy).Statement[0].Principal.AWS) == one(var.managed_policy.allowed_source_accounts) &&
+      one(jsondecode(aws_oam_sink_policy.this[0].policy).Statement[1].Condition.StringEquals["aws:PrincipalOrgID"]) == one(var.managed_policy.allowed_source_organizations) &&
+      one(jsondecode(aws_oam_sink_policy.this[0].policy).Statement[2].Condition["ForAnyValue:StringEquals"]["aws:PrincipalOrgPaths"]) == one(var.managed_policy.allowed_source_organization_paths)
     )
     error_message = "The policy must grant access to the configured accounts, organizations and paths in the sink region."
   }
 
   assert {
     condition = alltrue([
-      for statement in jsondecode(output.policy).Statement :
-      toset(statement.Condition["ForAllValues:StringEquals"]["oam:ResourceTypes"]) == var.telemetry_types
+      for statement in jsondecode(aws_oam_sink_policy.this[0].policy).Statement :
+      toset(statement.Condition["ForAllValues:StringEquals"]["oam:ResourceTypes"]) == var.managed_policy.telemetry_types
     ])
     error_message = "Every generated statement must restrict the requested telemetry types."
   }
 }
 
-run "missing_telemetry_types" {
+run "account_only_policy" {
   command = plan
 
   variables {
-    allowed_source_accounts = ["111122223333"]
+    managed_policy = {
+      telemetry_types         = ["AWS::Logs::LogGroup"]
+      allowed_source_accounts = ["111122223333"]
+    }
   }
 
-  expect_failures = [var.telemetry_types]
+  assert {
+    condition     = one(jsondecode(aws_oam_sink_policy.this[0].policy).Statement).Principal.AWS == ["111122223333"]
+    error_message = "An account-only policy must contain a single account grant."
+  }
+}
+
+run "empty_telemetry_types" {
+  command = plan
+
+  variables {
+    managed_policy = {
+      telemetry_types         = []
+      allowed_source_accounts = ["111122223333"]
+    }
+  }
+
+  expect_failures = [var.managed_policy]
+}
+
+run "invalid_telemetry_type" {
+  command = plan
+
+  variables {
+    managed_policy = {
+      telemetry_types              = ["AWS::Invalid::Type"]
+      allowed_source_organizations = ["o-1234567890"]
+    }
+  }
+
+  expect_failures = [var.managed_policy]
+}
+
+run "missing_sources" {
+  command = plan
+
+  variables {
+    managed_policy = {
+      telemetry_types = ["AWS::CloudWatch::Metric"]
+    }
+  }
+
+  expect_failures = [var.managed_policy]
 }
 
 run "custom_policy" {
@@ -106,7 +152,7 @@ run "custom_policy" {
   }
 
   assert {
-    condition     = jsondecode(output.policy) == jsondecode(var.policy) && length(module.resource_group) == 0
+    condition     = jsondecode(aws_oam_sink_policy.this[0].policy) == jsondecode(var.policy) && length(module.resource_group) == 0
     error_message = "The custom policy must be used as supplied without requiring module tags or generated permissions."
   }
 }
@@ -115,9 +161,11 @@ run "conflicting_policies" {
   command = plan
 
   variables {
-    allowed_source_accounts = ["111122223333"]
-    telemetry_types         = ["AWS::CloudWatch::Metric"]
-    policy                  = "{}"
+    policy = "{}"
+    managed_policy = {
+      telemetry_types         = ["AWS::CloudWatch::Metric"]
+      allowed_source_accounts = ["111122223333"]
+    }
   }
 
   expect_failures = [var.policy]
