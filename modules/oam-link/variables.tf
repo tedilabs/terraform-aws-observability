@@ -6,7 +6,7 @@ variable "region" {
 }
 
 variable "name" {
-  description = "(Required) The name used for the OAM link tags and resource group."
+  description = "(Required) The name used for the OAM link."
   type        = string
   nullable    = false
 }
