@@ -19,6 +19,11 @@
   - any-glob-to-any-file:
     - modules/metric-alarm/**/*
 
+":floppy_disk: metric-stream":
+- changed-files:
+  - any-glob-to-any-file:
+    - modules/metric-stream/**/*
+
 ":floppy_disk: oam-link":
 - changed-files:
   - any-glob-to-any-file:

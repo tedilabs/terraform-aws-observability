@@ -4,13 +4,14 @@
 ![GitHub](https://img.shields.io/github/license/tedilabs/terraform-aws-cloudwatch?color=blue&style=flat-square)
 [![pre-commit](https://img.shields.io/badge/pre--commit-enabled-brightgreen?logo=pre-commit&logoColor=white&style=flat-square)](https://github.com/pre-commit/pre-commit)
 
-Terraform modules for Amazon CloudWatch alarms, logs, and cross-account observability.
+Terraform modules for Amazon CloudWatch alarms, logs, metric streams, and cross-account observability.
 
 - [composite-alarm](./modules/composite-alarm)
 - [log-account-policy](./modules/log-account-policy)
 - [log-group](./modules/log-group)
 - [log-policy](./modules/log-policy)
 - [metric-alarm](./modules/metric-alarm)
+- [metric-stream](./modules/metric-stream)
 - [oam-link](./modules/oam-link)
 - [oam-sink](./modules/oam-sink)
 
@@ -32,7 +33,8 @@ Terraform Modules from [this package](https://github.com/tedilabs/terraform-aws-
     - Account Policy
     - Log Groups
     - Resource Policy
-  - Metrics (Coming soon!)
+  - Metrics
+    - Metric Streams
   - OAM (Observability Access Manager)
     - Sink (Monitoring Account)
     - Link (Source Account)
@@ -57,6 +59,10 @@ Terraform Modules from [this package](https://github.com/tedilabs/terraform-aws-
 #### Metric Alarms
 
 - [CloudWatch Metric Alarm](./examples/metric-alarm)
+
+#### Metric Streams
+
+- [CloudWatch Metric Stream](./examples/metric-stream)
 
 #### OAM (Observability Access Manager)
 
