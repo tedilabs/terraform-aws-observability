@@ -1,4 +1,9 @@
 # Modules
+":floppy_disk: alarm-mute-rule":
+- changed-files:
+  - any-glob-to-any-file:
+    - modules/alarm-mute-rule/**/*
+
 ":floppy_disk: composite-alarm":
 - changed-files:
   - any-glob-to-any-file:
