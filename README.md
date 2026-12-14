@@ -7,6 +7,7 @@
 Terraform modules for Amazon CloudWatch alarms, logs, and cross-account observability.
 
 - [composite-alarm](./modules/composite-alarm)
+- [log-account-policy](./modules/log-account-policy)
 - [log-group](./modules/log-group)
 - [log-policy](./modules/log-policy)
 - [metric-alarm](./modules/metric-alarm)
@@ -28,6 +29,7 @@ Terraform Modules from [this package](https://github.com/tedilabs/terraform-aws-
 - **AWS CloudWatch**
   - Alarms
   - Logs
+    - Account Policy
     - Log Groups
     - Resource Policy
   - Metrics (Coming soon!)
@@ -46,6 +48,7 @@ Terraform Modules from [this package](https://github.com/tedilabs/terraform-aws-
 
 #### Logs
 
+- [CloudWatch Log Account Policy for Field Indexing](./examples/log-account-policy)
 - [CloudWatch Log Group Simple](./examples/log-group-simple)
 - [CloudWatch Log Group Full](./examples/log-group-full)
 - [CloudWatch Log Policy for OpenSearch](./examples/log-policy-es)
