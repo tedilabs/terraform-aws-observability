@@ -1,4 +1,9 @@
 # Modules
+":floppy_disk: cloudwatch-composite-alarm":
+- changed-files:
+  - any-glob-to-any-file:
+    - modules/cloudwatch-composite-alarm/**/*
+
 ":floppy_disk: cloudwatch-log-group":
 - changed-files:
   - any-glob-to-any-file:

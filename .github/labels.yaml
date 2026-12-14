@@ -1,5 +1,8 @@
 # Modules
 - color: "fbca04"
+  description: "This issue or pull request is related to cloudwatch-composite-alarm module."
+  name: ":floppy_disk: cloudwatch-composite-alarm"
+- color: "fbca04"
   description: "This issue or pull request is related to cloudwatch-log-group module."
   name: ":floppy_disk: cloudwatch-log-group"
 - color: "fbca04"

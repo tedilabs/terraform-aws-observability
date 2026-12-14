@@ -6,6 +6,7 @@
 
 Terraform module which creates observability related resources on AWS.
 
+- [cloudwatch-composite-alarm](./modules/cloudwatch-composite-alarm)
 - [cloudwatch-log-group](./modules/cloudwatch-log-group)
 - [cloudwatch-log-policy](./modules/cloudwatch-log-policy)
 - [cloudwatch-oam-link](./modules/cloudwatch-oam-link)
@@ -17,7 +18,7 @@ Terraform module which creates observability related resources on AWS.
 Terraform Modules from [this package](https://github.com/tedilabs/terraform-aws-observability) were written to manage the following AWS Services with Terraform.
 
 - **AWS CloudWatch**
-  - Alarms (Coming soon!)
+  - Alarms
   - Logs
     - Log Groups
     - Resource Policy
@@ -30,6 +31,10 @@ Terraform Modules from [this package](https://github.com/tedilabs/terraform-aws-
 ## Examples
 
 ### AWS CloudWatch
+
+#### Composite Alarms
+
+- [CloudWatch Composite Alarm](./examples/cloudwatch-composite-alarm)
 
 #### Logs
 
