@@ -1,6 +1,11 @@
+output "region" {
+  description = "The AWS region in which the CloudWatch OAM sink is created."
+  value       = aws_oam_sink.this.region
+}
+
 output "arn" {
   description = "The ARN of the CloudWatch OAM sink."
-  value       = aws_oam_sink.this.arn
+  value       = try(aws_oam_sink_policy.this[0].arn, aws_oam_sink.this.arn)
 }
 
 output "id" {
@@ -9,28 +14,8 @@ output "id" {
 }
 
 output "name" {
-  description = "The name of CloudWatch OAM sink."
+  description = "The name of the CloudWatch OAM sink."
   value       = aws_oam_sink.this.name
-}
-
-output "telemetry_types" {
-  description = "A set of the telemetry types can be shared with it."
-  value       = var.telemetry_types
-}
-
-output "allowed_source_accounts" {
-  description = "A list of the IDs of AWS accounts allowed to share data with this monitoring account."
-  value       = var.allowed_source_accounts
-}
-
-output "allowed_source_organizations" {
-  description = "A list of the organization IDs of AWS accounts allowed to share data with this monitoring account."
-  value       = var.allowed_source_organizations
-}
-
-output "allowed_source_organization_paths" {
-  description = "A list of the organization paths of AWS accounts allowed to share data with this monitoring account."
-  value       = var.allowed_source_organization_paths
 }
 
 output "resource_group" {

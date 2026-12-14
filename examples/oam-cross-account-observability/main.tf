@@ -4,8 +4,9 @@ provider "aws" {
 }
 
 provider "aws" {
-  alias  = "source"
-  region = "us-east-1"
+  alias   = "source"
+  profile = var.source_profile
+  region  = "us-east-1"
 }
 
 data "aws_caller_identity" "monitoring" {
@@ -14,12 +15,23 @@ data "aws_caller_identity" "monitoring" {
 
 data "aws_caller_identity" "source" {
   provider = aws.source
+
+  lifecycle {
+    postcondition {
+      condition     = self.account_id != data.aws_caller_identity.monitoring.account_id
+      error_message = "The AWS account associated with `source_profile` must be different from the monitoring account."
+    }
+  }
 }
 
 
 ###################################################
 # CloudWatch OAM Sink
 ###################################################
+
+locals {
+  telemetry_types = ["AWS::CloudWatch::Metric", "AWS::Logs::LogGroup", "AWS::XRay::Trace"]
+}
 
 module "sink" {
   source = "../../modules/oam-sink"
@@ -32,12 +44,10 @@ module "sink" {
 
   name = "monitoring"
 
-  ## Source Accounts
-  telemetry_types = ["AWS::CloudWatch::Metric", "AWS::Logs::LogGroup", "AWS::XRay::Trace"]
-
-  allowed_source_accounts           = [data.aws_caller_identity.source.account_id]
-  allowed_source_organizations      = []
-  allowed_source_organization_paths = []
+  managed_policy = {
+    telemetry_types         = local.telemetry_types
+    allowed_source_accounts = [data.aws_caller_identity.source.account_id]
+  }
 
   tags = {
     "project" = "terraform-aws-cloudwatch-examples"
@@ -62,7 +72,7 @@ module "link" {
   name = "source"
 
   account_label   = "$AccountName"
-  telemetry_types = ["AWS::CloudWatch::Metric", "AWS::Logs::LogGroup", "AWS::XRay::Trace"]
+  telemetry_types = local.telemetry_types
 
   tags = {
     "project" = "terraform-aws-cloudwatch-examples"

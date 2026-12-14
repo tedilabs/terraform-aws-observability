@@ -1,43 +1,63 @@
+variable "region" {
+  description = "(Optional) The region in which to create the module resources. If not provided, the module resources will be created in the provider's configured region."
+  type        = string
+  default     = null
+  nullable    = true
+}
+
 variable "name" {
   description = "(Required) The name of the CloudWatch OAM sink."
   type        = string
   nullable    = false
 }
 
-variable "telemetry_types" {
-  description = "(Optional) A set of the telemetry types can be shared with it. Valid values are `AWS::CloudWatch::Metric`, `AWS::Logs::LogGroup`, `AWS::XRay::Trace`, `AWS::ApplicationInsights::Application`, `AWS::InternetMonitor::Monitor`, `AWS::ApplicationSignals::Service`, `AWS::ApplicationSignals::ServiceLevelObjective`."
-  type        = set(string)
-  default     = []
-  nullable    = false
+variable "policy" {
+  description = "(Optional) A valid policy JSON document. The resource-based policy defines which source accounts can create or update links to the sink. Cannot be specified with `managed_policy`."
+  type        = string
+  default     = null
 
   validation {
-    condition = alltrue([
-      for telemetry_type in var.telemetry_types :
-      contains(["AWS::CloudWatch::Metric", "AWS::Logs::LogGroup", "AWS::XRay::Trace", "AWS::ApplicationInsights::Application", "AWS::InternetMonitor::Monitor", "AWS::ApplicationSignals::Service", "AWS::ApplicationSignals::ServiceLevelObjective"], telemetry_type)
-    ])
-    error_message = "Valid values for `telemetry_types` are `AWS::CloudWatch::Metric`, `AWS::Logs::LogGroup`, `AWS::XRay::Trace`, `AWS::ApplicationInsights::Application`, `AWS::InternetMonitor::Monitor`, `AWS::ApplicationSignals::Service`, `AWS::ApplicationSignals::ServiceLevelObjective`."
+    condition     = var.policy == null || var.managed_policy == null
+    error_message = "`policy` and `managed_policy` cannot be specified together."
   }
 }
 
-variable "allowed_source_accounts" {
-  description = "(Optional) A list of the IDs of AWS accounts that will share data with this monitoring account."
-  type        = list(string)
-  default     = []
-  nullable    = false
-}
+variable "managed_policy" {
+  description = <<EOF
+  (Optional) A configuration for generating the CloudWatch OAM sink policy. Cannot be specified with `policy`. At least one source account, organization or organization path is required. `managed_policy` as defined below.
+    (Required) `telemetry_types` - A set of telemetry types that source accounts can share with the monitoring account. At least one telemetry type is required. Valid values are `AWS::CloudWatch::Metric`, `AWS::Logs::LogGroup`, `AWS::XRay::Trace`, `AWS::ApplicationInsights::Application`, `AWS::InternetMonitor::Monitor`, `AWS::ApplicationSignals::Service`, `AWS::ApplicationSignals::ServiceLevelObjective`.
+    (Optional) `allowed_source_accounts` - A list of AWS account IDs allowed to share data with the monitoring account. Defaults to `[]`.
+    (Optional) `allowed_source_organizations` - A list of AWS organization IDs whose member accounts can share data with the monitoring account. Defaults to `[]`.
+    (Optional) `allowed_source_organization_paths` - A list of organization paths of AWS accounts allowed to share data with the monitoring account. Defaults to `[]`.
+  EOF
+  type = object({
+    telemetry_types                   = set(string)
+    allowed_source_accounts           = optional(list(string), [])
+    allowed_source_organizations      = optional(list(string), [])
+    allowed_source_organization_paths = optional(list(string), [])
+  })
+  default = null
 
-variable "allowed_source_organizations" {
-  description = "(Optional) A list of the organization IDs of AWS accounts that will share data with this monitoring account."
-  type        = list(string)
-  default     = []
-  nullable    = false
-}
+  validation {
+    condition = var.managed_policy == null || (
+      var.managed_policy.telemetry_types != null &&
+      length(var.managed_policy.telemetry_types) > 0 &&
+      alltrue([
+        for telemetry_type in var.managed_policy.telemetry_types :
+        contains(["AWS::CloudWatch::Metric", "AWS::Logs::LogGroup", "AWS::XRay::Trace", "AWS::ApplicationInsights::Application", "AWS::InternetMonitor::Monitor", "AWS::ApplicationSignals::Service", "AWS::ApplicationSignals::ServiceLevelObjective"], telemetry_type)
+      ])
+    )
+    error_message = "At least one telemetry type must be specified in `managed_policy.telemetry_types`. Valid values are `AWS::CloudWatch::Metric`, `AWS::Logs::LogGroup`, `AWS::XRay::Trace`, `AWS::ApplicationInsights::Application`, `AWS::InternetMonitor::Monitor`, `AWS::ApplicationSignals::Service`, `AWS::ApplicationSignals::ServiceLevelObjective`."
+  }
 
-variable "allowed_source_organization_paths" {
-  description = "(Optional) A list of the organization paths of the AWS accounts that will share data with this monitoring account."
-  type        = list(string)
-  default     = []
-  nullable    = false
+  validation {
+    condition = var.managed_policy == null || (
+      length(var.managed_policy.allowed_source_accounts) > 0 ||
+      length(var.managed_policy.allowed_source_organizations) > 0 ||
+      length(var.managed_policy.allowed_source_organization_paths) > 0
+    )
+    error_message = "At least one of `managed_policy.allowed_source_accounts`, `managed_policy.allowed_source_organizations` or `managed_policy.allowed_source_organization_paths` must be non-empty."
+  }
 }
 
 variable "tags" {
