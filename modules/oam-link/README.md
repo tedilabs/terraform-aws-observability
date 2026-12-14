@@ -39,7 +39,7 @@ The `sink.id` output contains the sink ID. Earlier versions returned the ARN in 
 
 | Name | Description | Type | Default | Required |
 | ---- | ----------- | ---- | ------- | :------: |
-| <a name="input_name"></a> [name](#input\_name) | (Required) The name used for the OAM link tags and resource group. | `string` | n/a | yes |
+| <a name="input_name"></a> [name](#input\_name) | (Required) The name used for the OAM link. | `string` | n/a | yes |
 | <a name="input_sink"></a> [sink](#input\_sink) | (Required) The ARN of the sink to use to create this link. | `string` | n/a | yes |
 | <a name="input_telemetry_types"></a> [telemetry\_types](#input\_telemetry\_types) | (Required) One or more telemetry types that the source account shares with the monitoring account. Valid values are `AWS::CloudWatch::Metric`, `AWS::Logs::LogGroup`, `AWS::XRay::Trace`, `AWS::ApplicationInsights::Application`, `AWS::InternetMonitor::Monitor`, `AWS::ApplicationSignals::Service`, `AWS::ApplicationSignals::ServiceLevelObjective`. | `set(string)` | n/a | yes |
 | <a name="input_account_label"></a> [account\_label](#input\_account\_label) | (Optional) The label template for the source account in the monitoring account. Use a custom label or one of the following variables. Defaults to `$AccountName`.<br/>  - `$AccountName`: The source account name.<br/>  - `$AccountEmail`: The source account email address.<br/>  - `$AccountEmailNoDomain`: The part of the source account email address before `@`. | `string` | `"$AccountName"` | no |

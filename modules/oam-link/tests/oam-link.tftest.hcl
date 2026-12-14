@@ -90,3 +90,71 @@ run "invalid_sink" {
 
   expect_failures = [var.sink]
 }
+
+run "govcloud_sink" {
+  command = plan
+
+  variables {
+    region = "us-gov-west-1"
+    sink   = "arn:aws-us-gov:oam:us-gov-west-1:111122223333:sink/01234567-89ab-cdef-0123-456789abcdef"
+  }
+}
+
+run "china_sink" {
+  command = plan
+
+  variables {
+    region = "cn-north-1"
+    sink   = "arn:aws-cn:oam:cn-north-1:111122223333:sink/01234567-89ab-cdef-0123-456789abcdef"
+  }
+}
+
+run "malformed_sink_arn" {
+  command = plan
+
+  variables {
+    sink = "arn:aws:oam:broken"
+  }
+
+  expect_failures = [var.sink]
+}
+
+run "wrong_sink_service" {
+  command = plan
+
+  variables {
+    sink = "arn:aws:logs:ap-northeast-2:111122223333:sink/01234567-89ab-cdef-0123-456789abcdef"
+  }
+
+  expect_failures = [var.sink]
+}
+
+run "link_instead_of_sink" {
+  command = plan
+
+  variables {
+    sink = "arn:aws:oam:ap-northeast-2:111122223333:link/01234567-89ab-cdef-0123-456789abcdef"
+  }
+
+  expect_failures = [var.sink]
+}
+
+run "empty_sink_id" {
+  command = plan
+
+  variables {
+    sink = "arn:aws:oam:ap-northeast-2:111122223333:sink/"
+  }
+
+  expect_failures = [var.sink]
+}
+
+run "nested_sink_path" {
+  command = plan
+
+  variables {
+    sink = "arn:aws:oam:ap-northeast-2:111122223333:sink/example/extra"
+  }
+
+  expect_failures = [var.sink]
+}

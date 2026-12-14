@@ -17,8 +17,12 @@ variable "sink" {
   nullable    = false
 
   validation {
-    condition     = can(regex("^arn:[^:]+:oam:[^:]+:[0-9]{12}:sink/[^/]+$", var.sink))
-    error_message = "Provide the ARN of an OAM sink in the monitoring account."
+    condition = try(
+      provider::aws::arn_parse(var.sink).service == "oam" &&
+      can(regex("^sink/[^/]+$", provider::aws::arn_parse(var.sink).resource)),
+      false,
+    )
+    error_message = "`sink` must be the ARN of an OAM sink in the monitoring account."
   }
 }
 
