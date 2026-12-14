@@ -1,3 +1,8 @@
+output "region" {
+  description = "The AWS region in which the CloudWatch OAM link is created."
+  value       = aws_oam_link.this.region
+}
+
 output "arn" {
   description = "The ARN of the CloudWatch OAM link."
   value       = aws_oam_link.this.arn
@@ -9,20 +14,25 @@ output "id" {
 }
 
 output "sink" {
-  description = "The information of the sink for this link."
+  description = "The ID and ARN of the sink for this link."
   value = {
-    id  = aws_oam_link.this.sink_identifier
+    id  = split("/", aws_oam_link.this.sink_identifier)[1]
     arn = aws_oam_link.this.sink_arn
   }
 }
 
 output "name" {
-  description = "The name of CloudWatch OAM link."
+  description = "The name used for the OAM link tags and resource group."
   value       = local.metadata.name
 }
 
+output "account_label_template" {
+  description = "The label template configured for the source account."
+  value       = aws_oam_link.this.label_template
+}
+
 output "account_label" {
-  description = "A label to help identify your source account."
+  description = "The resolved label of the source account."
   value       = aws_oam_link.this.label
 }
 
@@ -32,12 +42,12 @@ output "telemetry_types" {
 }
 
 output "log_group_configuration" {
-  description = "A configuration for filtering which log groups are to send log events from the source account to the monitoring account."
+  description = "The filter configuration for shared log groups."
   value       = var.log_group_configuration
 }
 
 output "metric_configuration" {
-  description = "A configuration for filtering which metric namespaces are to be shared from the source account to the monitoring account."
+  description = "The filter configuration for shared metric namespaces."
   value       = var.metric_configuration
 }
 

@@ -4,7 +4,7 @@ terraform {
   required_providers {
     aws = {
       source  = "hashicorp/aws"
-      version = ">= 5.58"
+      version = ">= 6.74"
     }
     telemetry = {
       source  = "tedilabs/telemetry"
