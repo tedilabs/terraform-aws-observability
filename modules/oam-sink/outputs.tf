@@ -5,9 +5,7 @@ output "region" {
 
 output "arn" {
   description = "The ARN of the CloudWatch OAM sink."
-  value       = aws_oam_sink.this.arn
-
-  depends_on = [aws_oam_sink_policy.this]
+  value       = try(aws_oam_sink_policy.this[0].arn, aws_oam_sink.this.arn)
 }
 
 output "id" {

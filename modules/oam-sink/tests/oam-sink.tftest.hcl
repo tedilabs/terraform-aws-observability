@@ -1,4 +1,19 @@
-mock_provider "aws" {}
+mock_provider "aws" {
+  override_during = plan
+
+  # Use distinct values to verify which resource supplies the output.
+  mock_resource "aws_oam_sink" {
+    defaults = {
+      arn = "arn:aws:oam:ap-northeast-2:111122223333:sink/11111111-1111-1111-1111-111111111111"
+    }
+  }
+
+  mock_resource "aws_oam_sink_policy" {
+    defaults = {
+      arn = "arn:aws:oam:ap-northeast-2:111122223333:sink/22222222-2222-2222-2222-222222222222"
+    }
+  }
+}
 
 variables {
   region = "ap-northeast-2"
@@ -9,6 +24,11 @@ variables {
 
 run "standalone_sink" {
   command = plan
+
+  assert {
+    condition     = output.arn == aws_oam_sink.this.arn
+    error_message = "A standalone sink must return its own ARN."
+  }
 
   assert {
     condition = (
@@ -28,6 +48,11 @@ run "generated_policy" {
     allowed_source_organizations      = ["o-1234567890"]
     allowed_source_organization_paths = ["o-1234567890/r-abcd/ou-abcd-12345678/"]
     telemetry_types                   = ["AWS::CloudWatch::Metric", "AWS::ApplicationSignals::Service"]
+  }
+
+  assert {
+    condition     = output.arn == aws_oam_sink_policy.this[0].arn
+    error_message = "The sink ARN must come from the generated policy."
   }
 
   assert {
@@ -73,6 +98,11 @@ run "custom_policy" {
       }]
     })
     module_tags_enabled = false
+  }
+
+  assert {
+    condition     = output.arn == aws_oam_sink_policy.this[0].arn
+    error_message = "The sink ARN must come from the custom policy."
   }
 
   assert {
