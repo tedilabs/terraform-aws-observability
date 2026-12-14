@@ -1,11 +1,29 @@
+variable "region" {
+  description = "(Optional) The region in which to create the module resources. If not provided, the module resources will be created in the provider's configured region."
+  type        = string
+  default     = null
+  nullable    = true
+}
+
 variable "name" {
   description = "(Required) The name of the CloudWatch OAM sink."
   type        = string
   nullable    = false
 }
 
+variable "policy" {
+  description = "(Optional) A JSON sink policy. Conflicts with `telemetry_types` and the `allowed_source_*` inputs."
+  type        = string
+  default     = null
+
+  validation {
+    condition     = var.policy == null || (!local.has_allowed_sources && length(var.telemetry_types) == 0)
+    error_message = "Use either a custom policy or the allowed sources and telemetry types."
+  }
+}
+
 variable "telemetry_types" {
-  description = "(Optional) A set of the telemetry types can be shared with it. Valid values are `AWS::CloudWatch::Metric`, `AWS::Logs::LogGroup`, `AWS::XRay::Trace`, `AWS::ApplicationInsights::Application`, `AWS::InternetMonitor::Monitor`, `AWS::ApplicationSignals::Service`, `AWS::ApplicationSignals::ServiceLevelObjective`."
+  description = "(Optional) The telemetry types allowed by the generated sink policy. Required when any source account, organization or organization path is allowed. Valid values are `AWS::CloudWatch::Metric`, `AWS::Logs::LogGroup`, `AWS::XRay::Trace`, `AWS::ApplicationInsights::Application`, `AWS::InternetMonitor::Monitor`, `AWS::ApplicationSignals::Service`, `AWS::ApplicationSignals::ServiceLevelObjective`."
   type        = set(string)
   default     = []
   nullable    = false
@@ -16,6 +34,11 @@ variable "telemetry_types" {
       contains(["AWS::CloudWatch::Metric", "AWS::Logs::LogGroup", "AWS::XRay::Trace", "AWS::ApplicationInsights::Application", "AWS::InternetMonitor::Monitor", "AWS::ApplicationSignals::Service", "AWS::ApplicationSignals::ServiceLevelObjective"], telemetry_type)
     ])
     error_message = "Valid values for `telemetry_types` are `AWS::CloudWatch::Metric`, `AWS::Logs::LogGroup`, `AWS::XRay::Trace`, `AWS::ApplicationInsights::Application`, `AWS::InternetMonitor::Monitor`, `AWS::ApplicationSignals::Service`, `AWS::ApplicationSignals::ServiceLevelObjective`."
+  }
+
+  validation {
+    condition     = !local.has_allowed_sources || length(var.telemetry_types) > 0
+    error_message = "Provide at least one telemetry type when allowing source accounts, organizations or organization paths."
   }
 }
 

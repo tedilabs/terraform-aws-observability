@@ -20,6 +20,8 @@ locals {
 ###################################################
 
 resource "aws_oam_sink" "this" {
+  region = var.region
+
   name = var.name
 
   tags = merge(
@@ -59,7 +61,7 @@ locals {
       "ForAllValues:StringEquals" = {
         "oam:ResourceTypes" = var.telemetry_types
       }
-      "ForAnyValue:StringEquals" = {
+      StringEquals = {
         "aws:PrincipalOrgID" = var.allowed_source_organizations
       }
     }
@@ -73,12 +75,12 @@ locals {
       "ForAllValues:StringEquals" = {
         "oam:ResourceTypes" = var.telemetry_types
       }
-      "ForAnyValue:StringEquals" : {
-        "aws:PrincipalOrgPaths" : var.allowed_source_organization_paths
+      "ForAnyValue:StringEquals" = {
+        "aws:PrincipalOrgPaths" = var.allowed_source_organization_paths
       }
     }
   }
-  policy_required = length(concat(
+  has_allowed_sources = length(concat(
     var.allowed_source_accounts,
     var.allowed_source_organizations,
     var.allowed_source_organization_paths,
@@ -86,11 +88,13 @@ locals {
 }
 
 resource "aws_oam_sink_policy" "this" {
-  count = local.policy_required ? 1 : 0
+  count = (var.policy != null || local.has_allowed_sources) ? 1 : 0
+
+  region = var.region
 
   sink_identifier = aws_oam_sink.this.arn
 
-  policy = jsonencode({
+  policy = var.policy != null ? var.policy : jsonencode({
     Version = "2012-10-17"
     Statement = concat(
       length(var.allowed_source_accounts) > 0 ? [local.source_accounts_statement] : [],

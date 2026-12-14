@@ -1,6 +1,13 @@
+output "region" {
+  description = "The AWS region in which the CloudWatch OAM sink is created."
+  value       = aws_oam_sink.this.region
+}
+
 output "arn" {
   description = "The ARN of the CloudWatch OAM sink."
   value       = aws_oam_sink.this.arn
+
+  depends_on = [aws_oam_sink_policy.this]
 }
 
 output "id" {
@@ -9,12 +16,17 @@ output "id" {
 }
 
 output "name" {
-  description = "The name of CloudWatch OAM sink."
+  description = "The name of the CloudWatch OAM sink."
   value       = aws_oam_sink.this.name
 }
 
+output "policy" {
+  description = "The JSON sink policy managed by this module, or null when no policy is managed."
+  value       = one(aws_oam_sink_policy.this[*].policy)
+}
+
 output "telemetry_types" {
-  description = "A set of the telemetry types can be shared with it."
+  description = "The telemetry types configured for the generated sink policy."
   value       = var.telemetry_types
 }
 

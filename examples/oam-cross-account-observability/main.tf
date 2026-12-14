@@ -4,8 +4,9 @@ provider "aws" {
 }
 
 provider "aws" {
-  alias  = "source"
-  region = "us-east-1"
+  alias   = "source"
+  profile = var.source_profile
+  region  = "us-east-1"
 }
 
 data "aws_caller_identity" "monitoring" {
@@ -14,6 +15,13 @@ data "aws_caller_identity" "monitoring" {
 
 data "aws_caller_identity" "source" {
   provider = aws.source
+
+  lifecycle {
+    postcondition {
+      condition     = self.account_id != data.aws_caller_identity.monitoring.account_id
+      error_message = "The source profile must use a different account from the monitoring account."
+    }
+  }
 }
 
 
@@ -62,7 +70,7 @@ module "link" {
   name = "source"
 
   account_label   = "$AccountName"
-  telemetry_types = ["AWS::CloudWatch::Metric", "AWS::Logs::LogGroup", "AWS::XRay::Trace"]
+  telemetry_types = module.sink.telemetry_types
 
   tags = {
     "project" = "terraform-aws-cloudwatch-examples"
