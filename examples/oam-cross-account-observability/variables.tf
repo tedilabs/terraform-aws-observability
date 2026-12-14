@@ -1,5 +1,5 @@
 variable "source_profile" {
-  description = "The AWS profile for the source account. The monitoring account uses the default AWS credentials."
+  description = "(Required) The AWS profile used to create the OAM link in the source account. The monitoring account uses the default AWS credentials."
   type        = string
   nullable    = false
 }

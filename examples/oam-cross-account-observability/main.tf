@@ -19,7 +19,7 @@ data "aws_caller_identity" "source" {
   lifecycle {
     postcondition {
       condition     = self.account_id != data.aws_caller_identity.monitoring.account_id
-      error_message = "The source profile must use a different account from the monitoring account."
+      error_message = "The AWS account associated with `source_profile` must be different from the monitoring account."
     }
   }
 }

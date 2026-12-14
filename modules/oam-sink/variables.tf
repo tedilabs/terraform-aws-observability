@@ -12,18 +12,18 @@ variable "name" {
 }
 
 variable "policy" {
-  description = "(Optional) A JSON sink policy. Conflicts with `telemetry_types` and the `allowed_source_*` inputs."
+  description = "(Optional) A valid policy JSON document. The resource-based policy defines which source accounts can create or update links to the sink. Cannot be specified with `telemetry_types`, `allowed_source_accounts`, `allowed_source_organizations` or `allowed_source_organization_paths`."
   type        = string
   default     = null
 
   validation {
     condition     = var.policy == null || (!local.has_allowed_sources && length(var.telemetry_types) == 0)
-    error_message = "Use either a custom policy or the allowed sources and telemetry types."
+    error_message = "`policy` cannot be specified with `telemetry_types`, `allowed_source_accounts`, `allowed_source_organizations` or `allowed_source_organization_paths`."
   }
 }
 
 variable "telemetry_types" {
-  description = "(Optional) The telemetry types allowed by the generated sink policy. Required when any source account, organization or organization path is allowed. Valid values are `AWS::CloudWatch::Metric`, `AWS::Logs::LogGroup`, `AWS::XRay::Trace`, `AWS::ApplicationInsights::Application`, `AWS::InternetMonitor::Monitor`, `AWS::ApplicationSignals::Service`, `AWS::ApplicationSignals::ServiceLevelObjective`."
+  description = "(Optional) A set of telemetry types that the generated sink policy allows source accounts to share. Required when `allowed_source_accounts`, `allowed_source_organizations` or `allowed_source_organization_paths` is non-empty. Valid values are `AWS::CloudWatch::Metric`, `AWS::Logs::LogGroup`, `AWS::XRay::Trace`, `AWS::ApplicationInsights::Application`, `AWS::InternetMonitor::Monitor`, `AWS::ApplicationSignals::Service`, `AWS::ApplicationSignals::ServiceLevelObjective`."
   type        = set(string)
   default     = []
   nullable    = false
@@ -38,7 +38,7 @@ variable "telemetry_types" {
 
   validation {
     condition     = !local.has_allowed_sources || length(var.telemetry_types) > 0
-    error_message = "Provide at least one telemetry type when allowing source accounts, organizations or organization paths."
+    error_message = "At least one telemetry type must be specified in `telemetry_types` when `allowed_source_accounts`, `allowed_source_organizations` or `allowed_source_organization_paths` is non-empty."
   }
 }
 

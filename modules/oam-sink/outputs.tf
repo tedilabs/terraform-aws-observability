@@ -21,12 +21,12 @@ output "name" {
 }
 
 output "policy" {
-  description = "The JSON sink policy managed by this module, or null when no policy is managed."
+  description = "The resource-based policy of the CloudWatch OAM sink in JSON format. The value is `null` if the module does not manage the sink policy."
   value       = one(aws_oam_sink_policy.this[*].policy)
 }
 
 output "telemetry_types" {
-  description = "The telemetry types configured for the generated sink policy."
+  description = "A set of telemetry types that the generated sink policy allows source accounts to share."
   value       = var.telemetry_types
 }
 
