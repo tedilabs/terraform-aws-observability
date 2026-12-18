@@ -1,27 +1,8 @@
 # log-policy
 
-This module manages one [CloudWatch Logs resource policy](https://docs.aws.amazon.com/AmazonCloudWatchLogs/latest/APIReference/API_PutResourcePolicy.html).
+This module creates following resources.
 
 - `aws_cloudwatch_log_resource_policy`
-
-With the default `ACCOUNT` scope, `name` identifies the policy and each statement specifies its own `log_groups`.
-
-With `RESOURCE` scope, `name` identifies one log group in the selected region. Pass the group's name directly from Terraform to ensure the group exists before the policy is attached. Omit `log_groups` from every statement.
-
-```hcl
-scope   = "RESOURCE"
-name    = aws_cloudwatch_log_group.app.name
-service = "delivery.logs.amazonaws.com"
-
-statements = [{
-  account_whitelist  = ["111122223333"]
-  resource_whitelist = ["arn:aws:logs:us-east-1:111122223333:*"]
-}]
-```
-
-Use the source account and ARN for your integration. Use `statements = [{}]` only when you intend to allow delivery without source conditions.
-
-Changing `scope` replaces the policy. Each group can have one resource-scoped policy. Check for an [automatically created delivery policy](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/AWS-logs-infrastructure-CWL.html) before managing that group. This module manages the entire document.
 
 <!-- BEGIN_TF_DOCS -->
 ## Requirements
