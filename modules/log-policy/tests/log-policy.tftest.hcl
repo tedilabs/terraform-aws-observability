@@ -1,0 +1,52 @@
+provider "aws" {
+  region = "us-east-1"
+
+  access_key                  = "test"
+  secret_key                  = "test"
+  skip_credentials_validation = true
+  skip_metadata_api_check     = true
+  skip_requesting_account_id  = true
+}
+
+override_data {
+  target = data.aws_caller_identity.this
+  values = { account_id = "111122223333" }
+}
+
+variables {
+  name       = "delivery"
+  service    = "delivery.logs.amazonaws.com"
+  statements = [{ log_groups = ["/aws/test/*"] }]
+
+  telemetry = {
+    enabled = false
+  }
+}
+
+run "provider_region" {
+  command = plan
+
+  assert {
+    condition = (
+      output.region == "us-east-1" &&
+      jsondecode(aws_cloudwatch_log_resource_policy.this.policy_document).Statement[0].Resource == "arn:aws:logs:us-east-1:111122223333:log-group:/aws/test/*"
+    )
+    error_message = "The policy and log group ARN must default to the provider region."
+  }
+}
+
+run "explicit_region" {
+  command = plan
+
+  variables {
+    region = "ap-northeast-2"
+  }
+
+  assert {
+    condition = (
+      output.region == "ap-northeast-2" &&
+      jsondecode(aws_cloudwatch_log_resource_policy.this.policy_document).Statement[0].Resource == "arn:aws:logs:ap-northeast-2:111122223333:log-group:/aws/test/*"
+    )
+    error_message = "The policy and log group ARN must use the specified region."
+  }
+}
