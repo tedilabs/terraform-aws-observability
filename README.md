@@ -6,6 +6,7 @@
 
 Terraform modules for Amazon CloudWatch alarms, logs, and cross-account observability.
 
+- [alarm-mute-rule](./modules/alarm-mute-rule)
 - [composite-alarm](./modules/composite-alarm)
 - [log-account-policy](./modules/log-account-policy)
 - [log-group](./modules/log-group)
@@ -28,6 +29,7 @@ Terraform Modules from [this package](https://github.com/tedilabs/terraform-aws-
 
 - **AWS CloudWatch**
   - Alarms
+    - Alarm Mute Rules
   - Logs
     - Account Policy
     - Log Groups
@@ -41,6 +43,10 @@ Terraform Modules from [this package](https://github.com/tedilabs/terraform-aws-
 ## Examples
 
 ### AWS CloudWatch
+
+#### Alarm Mute Rules
+
+- [CloudWatch Alarm Mute Rule](./examples/alarm-mute-rule)
 
 #### Composite Alarms
 
