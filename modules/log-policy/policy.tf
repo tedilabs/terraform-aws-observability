@@ -1,4 +1,5 @@
 data "aws_caller_identity" "this" {}
+data "aws_partition" "this" {}
 data "aws_region" "this" {
   region = var.region
 }
@@ -64,7 +65,7 @@ data "aws_iam_policy_document" "this" {
 
       resources = [
         for log_group in statement.value.log_groups :
-        "arn:aws:logs:${local.region}:${local.account_id}:log-group:${log_group}"
+        "arn:${data.aws_partition.this.partition}:logs:${local.region}:${local.account_id}:log-group:${log_group}"
       ]
 
       principals {

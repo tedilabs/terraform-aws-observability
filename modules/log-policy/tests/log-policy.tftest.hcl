@@ -1,4 +1,15 @@
 provider "aws" {
+  alias  = "govcloud"
+  region = "us-gov-west-1"
+
+  access_key                  = "test"
+  secret_key                  = "test"
+  skip_credentials_validation = true
+  skip_metadata_api_check     = true
+  skip_requesting_account_id  = true
+}
+
+provider "aws" {
   region = "us-east-1"
 
   access_key                  = "test"
@@ -32,6 +43,19 @@ run "provider_region" {
       jsondecode(aws_cloudwatch_log_resource_policy.this.policy_document).Statement[0].Resource == "arn:aws:logs:us-east-1:111122223333:log-group:/aws/test/*"
     )
     error_message = "The policy and log group ARN must default to the provider region."
+  }
+}
+
+run "govcloud_partition" {
+  command = plan
+
+  providers = {
+    aws = aws.govcloud
+  }
+
+  assert {
+    condition     = jsondecode(aws_cloudwatch_log_resource_policy.this.policy_document).Statement[0].Resource == "arn:aws-us-gov:logs:us-gov-west-1:111122223333:log-group:/aws/test/*"
+    error_message = "The log group ARN must use the AWS GovCloud partition."
   }
 }
 
