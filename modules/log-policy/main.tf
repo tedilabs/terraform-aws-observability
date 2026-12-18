@@ -13,6 +13,8 @@ locals {
 ###################################################
 
 resource "aws_cloudwatch_log_resource_policy" "this" {
+  region = var.region
+
   policy_name = var.name
 
   policy_document = data.aws_iam_policy_document.this.json
