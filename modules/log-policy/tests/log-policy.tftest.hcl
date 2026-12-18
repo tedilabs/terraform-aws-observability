@@ -158,3 +158,137 @@ run "route53_invalid_provider_region" {
 
   expect_failures = [aws_cloudwatch_log_resource_policy.this]
 }
+
+run "default_account_scope" {
+  command = plan
+
+  assert {
+    condition = (
+      output.scope == "ACCOUNT" && output.name == var.name && output.revision_id == null &&
+      aws_cloudwatch_log_resource_policy.this.policy_name == var.name &&
+      aws_cloudwatch_log_resource_policy.this.resource_arn == null &&
+      output.statements["delivery-0"].log_groups == toset(["/aws/test/*"])
+    )
+    error_message = "The default scope must keep the named account policy without a log group ARN or revision ID."
+  }
+}
+
+run "resource_scope" {
+  command = plan
+
+  providers = {
+    aws = aws.govcloud
+  }
+
+  variables {
+    scope  = "RESOURCE"
+    name   = "/aws/test/app"
+    region = "us-gov-east-1"
+    statements = [{
+      account_whitelist  = ["111122223333"]
+      resource_whitelist = ["arn:aws-us-gov:logs:us-gov-east-1:111122223333:*"]
+    }]
+  }
+
+  assert {
+    condition = (
+      output.scope == "RESOURCE" && output.name == var.name &&
+      aws_cloudwatch_log_resource_policy.this.policy_name == null &&
+      aws_cloudwatch_log_resource_policy.this.resource_arn == "arn:aws-us-gov:logs:us-gov-east-1:111122223333:log-group:/aws/test/app" &&
+      output.statements["Statement0"].log_groups == toset([var.name])
+    )
+    error_message = "The resource policy must attach to the named log group in the selected region and partition."
+  }
+
+  assert {
+    condition = (
+      jsondecode(aws_cloudwatch_log_resource_policy.this.policy_document).Statement[0].Resource == "${aws_cloudwatch_log_resource_policy.this.resource_arn}:*" &&
+      jsondecode(aws_cloudwatch_log_resource_policy.this.policy_document).Statement[0].Condition.StringEquals["aws:SourceAccount"] == "111122223333" &&
+      jsondecode(aws_cloudwatch_log_resource_policy.this.policy_document).Statement[0].Condition.ArnLike["aws:SourceArn"] == "arn:aws-us-gov:logs:us-gov-east-1:111122223333:*"
+    )
+    error_message = "The statement must grant access to the group's streams with both source conditions."
+  }
+}
+
+run "resource_revision_id" {
+  command = plan
+
+  variables {
+    scope      = "RESOURCE"
+    name       = "/aws/test/app"
+    statements = [{}]
+  }
+
+  override_resource {
+    target          = aws_cloudwatch_log_resource_policy.this
+    override_during = plan
+    values          = { revision_id = "7" }
+  }
+
+  assert {
+    condition     = output.revision_id == "7"
+    error_message = "A resource policy must expose its revision ID."
+  }
+
+  assert {
+    condition = (
+      jsondecode(aws_cloudwatch_log_resource_policy.this.policy_document).Statement[0].Effect == "Allow" &&
+      !contains(keys(jsondecode(aws_cloudwatch_log_resource_policy.this.policy_document).Statement[0]), "Condition")
+    )
+    error_message = "An explicit empty statement must allow delivery without source conditions."
+  }
+}
+
+run "invalid_scope" {
+  command = plan
+
+  variables {
+    scope = "GROUP"
+  }
+
+  expect_failures = [var.scope]
+}
+
+run "resource_requires_exact_name" {
+  command = plan
+
+  variables {
+    scope      = "RESOURCE"
+    name       = "/aws/test/*"
+    statements = [{}]
+  }
+
+  expect_failures = [var.name]
+}
+
+run "resource_requires_statement" {
+  command = plan
+
+  variables {
+    scope      = "RESOURCE"
+    statements = []
+  }
+
+  expect_failures = [var.statements]
+}
+
+run "resource_rejects_log_groups" {
+  command = plan
+
+  variables {
+    scope = "RESOURCE"
+  }
+
+  expect_failures = [var.statements]
+}
+
+run "account_requires_log_groups" {
+  command = plan
+
+  variables {
+    scope      = "ACCOUNT"
+    statements = [{}]
+  }
+
+  expect_failures = [var.statements]
+}

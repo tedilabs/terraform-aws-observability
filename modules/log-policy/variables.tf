@@ -5,10 +5,29 @@ variable "region" {
   nullable    = true
 }
 
+variable "scope" {
+  description = "(Optional) The scope of the CloudWatch Logs resource policy. Valid values are `ACCOUNT` (default) and `RESOURCE`. Changing the scope replaces the policy."
+  type        = string
+  default     = "ACCOUNT"
+  nullable    = false
+
+  validation {
+    condition     = contains(["ACCOUNT", "RESOURCE"], var.scope)
+    error_message = "Valid values for `scope` are `ACCOUNT` and `RESOURCE`."
+  }
+}
+
 variable "name" {
-  description = "(Required) The name of the CloudWatch Logs resource policy."
+  description = "(Required) The policy name for `ACCOUNT` scope or the exact name of an existing log group for `RESOURCE` scope."
   type        = string
   nullable    = false
+
+  validation {
+    condition = var.scope != "RESOURCE" || (
+      can(regex("^[a-zA-Z0-9_./#-]{1,512}$", var.name)) && !startswith(var.name, "aws/")
+    )
+    error_message = "For `RESOURCE` scope, `name` must be a valid log group name without wildcards, an ARN or a stream suffix."
+  }
 }
 
 variable "service" {
@@ -24,8 +43,8 @@ variable "service" {
 
 variable "statements" {
   description = <<EOF
-  (Optional) A list of statements for CloudWatch Logs resource policy. Each item of `statements` as defined below.
-    (Required) `log_groups` - A list of log group names or patterns. Exact names grant access to all streams in the group (`:*`). Wildcards and explicit stream selectors are preserved. Use `*` to allow all log groups.
+  (Optional) A list of policy statements. For `RESOURCE` scope, provide at least one statement. Use `[{}]` to explicitly allow delivery without source conditions.
+    (Required for `ACCOUNT`) `log_groups` - A list of log group names or patterns. Exact names grant access to all streams in the group (`:*`). Wildcards and explicit stream selectors are preserved. Use `*` to allow all log groups. Omit this field for `RESOURCE` scope, which targets the group specified by `name`.
     (Optional) `account_whitelist` - A whitelist of AWS Account IDs making the call to CloudWatch Logs.
     (Optional) `resource_whitelist` - A whitelist of the ARN of AWS resources making the call to CloudWatch Logs.
   EOF
@@ -34,11 +53,16 @@ variable "statements" {
   nullable    = false
 
   validation {
+    condition     = var.scope != "RESOURCE" || length(var.statements) > 0
+    error_message = "For `RESOURCE` scope, provide at least one statement. Use `[{}]` to allow delivery without source conditions."
+  }
+
+  validation {
     condition = alltrue([
       for statement in var.statements :
-      contains(keys(statement), "log_groups")
+      contains(keys(statement), "log_groups") == (var.scope == "ACCOUNT")
     ])
-    error_message = "Each item of `statements` must have `log_groups`."
+    error_message = "Each statement must include `log_groups` for `ACCOUNT` scope and omit it for `RESOURCE` scope."
   }
 
   validation {
