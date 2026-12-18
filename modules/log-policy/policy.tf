@@ -18,8 +18,8 @@ data "aws_iam_policy_document" "this" {
     for_each = [
       for statement in var.statements : merge(statement, {
         log_groups = [
-          for name in statement.log_groups :
-          can(regex("^[^:*?]+$", name)) ? "${name}:*" : name
+          for log_group in statement.log_groups :
+          can(regex("^[^:*?]+$", log_group)) ? "${log_group}:*" : log_group
         ]
       })
     ]
