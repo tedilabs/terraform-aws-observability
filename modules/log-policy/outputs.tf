@@ -3,9 +3,19 @@ output "region" {
   value       = aws_cloudwatch_log_resource_policy.this.region
 }
 
+output "scope" {
+  description = "The scope of the CloudWatch Logs resource policy (`ACCOUNT` or `RESOURCE`)."
+  value       = aws_cloudwatch_log_resource_policy.this.policy_scope
+}
+
 output "name" {
-  description = "The name of CloudWatch Logs resource policy."
-  value       = aws_cloudwatch_log_resource_policy.this.policy_name
+  description = "The policy name for `ACCOUNT` scope or the log group name for `RESOURCE` scope."
+  value       = var.scope == "RESOURCE" ? var.name : aws_cloudwatch_log_resource_policy.this.policy_name
+}
+
+output "revision_id" {
+  description = "The revision ID of the log group's resource policy, or `null` for `ACCOUNT` scope."
+  value       = var.scope == "RESOURCE" ? aws_cloudwatch_log_resource_policy.this.revision_id : null
 }
 
 output "service" {
@@ -14,10 +24,10 @@ output "service" {
 }
 
 output "statements" {
-  description = "The list of statements for CloudWatch Logs resource policy."
+  description = "The effective log groups and source conditions for each policy statement, keyed by statement ID."
   value = {
-    for idx, statement in var.statements :
-    "${var.name}-${idx}" => {
+    for statement in local.statements :
+    statement.sid => {
       log_groups = statement.log_groups
 
       account_whitelist  = try(statement.account_whitelist, null)
