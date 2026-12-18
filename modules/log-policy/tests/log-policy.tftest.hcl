@@ -23,6 +23,38 @@ variables {
   }
 }
 
+run "opensearch_actions" {
+  command = plan
+
+  variables {
+    service = "es.amazonaws.com"
+  }
+
+  assert {
+    condition = toset(jsondecode(aws_cloudwatch_log_resource_policy.this.policy_document).Statement[0].Action) == toset([
+      "logs:CreateLogStream",
+      "logs:PutLogEvents",
+    ])
+    error_message = "OpenSearch must only be allowed to create log streams and put log events."
+  }
+}
+
+run "eventbridge_principals" {
+  command = plan
+
+  variables {
+    service = "events.amazonaws.com"
+  }
+
+  assert {
+    condition = toset(jsondecode(aws_cloudwatch_log_resource_policy.this.policy_document).Statement[0].Principal.Service) == toset([
+      "events.amazonaws.com",
+      "delivery.logs.amazonaws.com",
+    ])
+    error_message = "EventBridge must allow both the Events and Logs delivery service principals."
+  }
+}
+
 run "provider_region" {
   command = plan
 
