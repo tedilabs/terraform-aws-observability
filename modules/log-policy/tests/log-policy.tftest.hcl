@@ -50,3 +50,37 @@ run "explicit_region" {
     error_message = "The policy and log group ARN must use the specified region."
   }
 }
+
+run "route53_us_east_1" {
+  command = plan
+
+  variables {
+    service = "route53.amazonaws.com"
+  }
+}
+
+run "route53_invalid_explicit_region" {
+  command = plan
+
+  variables {
+    service = "route53.amazonaws.com"
+    region  = "ap-northeast-2"
+  }
+
+  expect_failures = [aws_cloudwatch_log_resource_policy.this]
+}
+
+run "route53_invalid_provider_region" {
+  command = plan
+
+  variables {
+    service = "route53.amazonaws.com"
+  }
+
+  override_data {
+    target = data.aws_region.this
+    values = { region = "ap-northeast-2" }
+  }
+
+  expect_failures = [aws_cloudwatch_log_resource_policy.this]
+}

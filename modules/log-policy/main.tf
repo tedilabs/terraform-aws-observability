@@ -18,4 +18,11 @@ resource "aws_cloudwatch_log_resource_policy" "this" {
   policy_name = var.name
 
   policy_document = data.aws_iam_policy_document.this.json
+
+  lifecycle {
+    precondition {
+      condition     = var.service != "route53.amazonaws.com" || local.region == "us-east-1"
+      error_message = "Route 53 public DNS query logging requires the CloudWatch Logs resource policy in us-east-1."
+    }
+  }
 }
