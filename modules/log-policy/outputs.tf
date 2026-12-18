@@ -5,7 +5,7 @@ output "region" {
 
 output "scope" {
   description = "The scope of the CloudWatch Logs resource policy (`ACCOUNT` or `RESOURCE`)."
-  value       = var.scope
+  value       = aws_cloudwatch_log_resource_policy.this.policy_scope
 }
 
 output "name" {

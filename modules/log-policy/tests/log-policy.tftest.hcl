@@ -162,6 +162,12 @@ run "route53_invalid_provider_region" {
 run "default_account_scope" {
   command = plan
 
+  override_resource {
+    target          = aws_cloudwatch_log_resource_policy.this
+    override_during = plan
+    values          = { policy_scope = "ACCOUNT" }
+  }
+
   assert {
     condition = (
       output.scope == "ACCOUNT" && output.name == var.name && output.revision_id == null &&
@@ -192,7 +198,7 @@ run "resource_scope" {
 
   assert {
     condition = (
-      output.scope == "RESOURCE" && output.name == var.name &&
+      output.name == var.name &&
       aws_cloudwatch_log_resource_policy.this.policy_name == null &&
       aws_cloudwatch_log_resource_policy.this.resource_arn == "arn:aws-us-gov:logs:us-gov-east-1:111122223333:log-group:/aws/test/app" &&
       output.statements["Statement0"].log_groups == toset([var.name])
@@ -210,7 +216,7 @@ run "resource_scope" {
   }
 }
 
-run "resource_revision_id" {
+run "resource_scope_outputs" {
   command = plan
 
   variables {
@@ -222,12 +228,15 @@ run "resource_revision_id" {
   override_resource {
     target          = aws_cloudwatch_log_resource_policy.this
     override_during = plan
-    values          = { revision_id = "7" }
+    values = {
+      policy_scope = "RESOURCE"
+      revision_id  = "7"
+    }
   }
 
   assert {
-    condition     = output.revision_id == "7"
-    error_message = "A resource policy must expose its revision ID."
+    condition     = output.scope == "RESOURCE" && output.revision_id == "7"
+    error_message = "A resource policy must expose its scope and revision ID."
   }
 
   assert {
