@@ -7,47 +7,6 @@ data "aws_region" "this" {
 locals {
   account_id = data.aws_caller_identity.this.account_id
   region     = data.aws_region.this.region
-
-  service_statements = {
-    "delivery.logs.amazonaws.com" = {
-      services = [
-        "delivery.logs.amazonaws.com",
-      ]
-      actions = [
-        "logs:CreateLogStream",
-        "logs:PutLogEvents",
-      ]
-    }
-    "es.amazonaws.com" = {
-      services = [
-        "es.amazonaws.com",
-      ]
-      actions = [
-        "logs:CreateLogStream",
-        "logs:PutLogEvents",
-        "logs:PutLogEventsBatch",
-      ]
-    }
-    "events.amazonaws.com" = {
-      services = [
-        "events.amazonaws.com",
-        "delivery.logs.amazonaws.com",
-      ]
-      actions = [
-        "logs:CreateLogStream",
-        "logs:PutLogEvents",
-      ]
-    }
-    "route53.amazonaws.com" = {
-      services = [
-        "route53.amazonaws.com",
-      ]
-      actions = [
-        "logs:CreateLogStream",
-        "logs:PutLogEvents",
-      ]
-    }
-  }
 }
 
 ###################################################
@@ -61,7 +20,10 @@ data "aws_iam_policy_document" "this" {
     content {
       sid = "${var.name}-${statement.key}"
 
-      actions = local.service_statements[var.service].actions
+      actions = [
+        "logs:CreateLogStream",
+        "logs:PutLogEvents",
+      ]
 
       resources = [
         for log_group in statement.value.log_groups :
@@ -69,7 +31,7 @@ data "aws_iam_policy_document" "this" {
       ]
 
       principals {
-        identifiers = local.service_statements[var.service].services
+        identifiers = var.service == "events.amazonaws.com" ? [var.service, "delivery.logs.amazonaws.com"] : [var.service]
         type        = "Service"
       }
 
