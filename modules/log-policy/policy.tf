@@ -15,7 +15,14 @@ locals {
 
 data "aws_iam_policy_document" "this" {
   dynamic "statement" {
-    for_each = var.statements
+    for_each = [
+      for statement in var.statements : merge(statement, {
+        log_groups = [
+          for name in statement.log_groups :
+          can(regex("^[^:*?]+$", name)) ? "${name}:*" : name
+        ]
+      })
+    ]
 
     content {
       sid = "${var.name}-${statement.key}"

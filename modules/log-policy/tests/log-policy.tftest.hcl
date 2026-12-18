@@ -69,12 +69,30 @@ run "eventbridge_principals" {
 run "provider_region" {
   command = plan
 
+  variables {
+    statements = [{
+      log_groups = [
+        "/aws/test/app",
+        "/aws/test/*",
+        "/aws/test/other:*",
+        "/aws/test/limited:log-stream:worker",
+      ]
+    }]
+  }
+
   assert {
-    condition = (
-      output.region == "us-east-1" &&
-      jsondecode(aws_cloudwatch_log_resource_policy.this.policy_document).Statement[0].Resource == "arn:aws:logs:us-east-1:111122223333:log-group:/aws/test/*"
-    )
-    error_message = "The policy and log group ARN must default to the provider region."
+    condition     = output.region == "us-east-1"
+    error_message = "The policy must default to the provider region."
+  }
+
+  assert {
+    condition = toset(jsondecode(aws_cloudwatch_log_resource_policy.this.policy_document).Statement[0].Resource) == toset([
+      "arn:aws:logs:us-east-1:111122223333:log-group:/aws/test/app:*",
+      "arn:aws:logs:us-east-1:111122223333:log-group:/aws/test/*",
+      "arn:aws:logs:us-east-1:111122223333:log-group:/aws/test/other:*",
+      "arn:aws:logs:us-east-1:111122223333:log-group:/aws/test/limited:log-stream:worker",
+    ])
+    error_message = "The policy must include streams for exact group names and preserve existing patterns in the provider region."
   }
 }
 
